@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../models/sudoku_puzzle.dart';
 import '../logic/game_controller.dart';
 import '../logic/sudoku_generator.dart';
 import '../services/storage_service.dart';
@@ -10,6 +11,8 @@ import '../widgets/sudoku_grid.dart';
 import '../widgets/number_pad.dart';
 import '../widgets/game_controls.dart';
 import '../core/constants/app_colors.dart';
+import '../services/audio_service.dart';
+import '../core/constants/app_dimensions.dart';
 
 class GameScreen extends StatefulWidget {
   final String difficulty;
@@ -21,13 +24,19 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen> {
+class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   late GameController controller;
+  late SudokuPuzzle originalPuzzle;
   Timer? gameTimer;
   int elapsedSeconds = 0;
   int mistakes = 0;
   static const int maxMistakes = 3;
   bool isPaused = false;
+  bool isGameFinished = false;
+  bool showTimer = true;
+  bool showMistakes = true;
+  bool confirmRestart = true;
+  bool soundEffects = true;
 
   String get formattedTime {
     final hours = elapsedSeconds ~/ 3600;
@@ -43,14 +52,43 @@ class _GameScreenState extends State<GameScreen> {
   void initState() {
     super.initState();
 
-    if (widget.savedGameData != null) {
-      controller = GameController.fromSavedData(widget.savedGameData!);
+    WidgetsBinding.instance.addObserver(this);
 
-      elapsedSeconds = widget.savedGameData!['elapsedSeconds'] ?? 0;
-      mistakes = widget.savedGameData!['mistakes'] ?? 0;
+    StorageService.loadSettings().then((settings) {
+      if (!mounted) return;
+
+      setState(() {
+        showTimer = settings['showTimer'] ?? true;
+        showMistakes = settings['showMistakes'] ?? true;
+        confirmRestart = settings['confirmRestart'] ?? true;
+        soundEffects = settings['soundEffects'] ?? true;
+
+        AudioService.soundEnabled = soundEffects;
+      });
+    });
+
+    if (widget.savedGameData != null) {
+      final data = widget.savedGameData!;
+
+      originalPuzzle = SudokuPuzzle(
+        puzzle: (data['board'] as List).map((row) {
+          return (row as List).map((cell) {
+            return cell['isFixed'] ? cell['value'] as int : 0;
+          }).toList();
+        }).toList(),
+        solution: (data['solution'] as List)
+            .map((row) => List<int>.from(row))
+            .toList(),
+        difficulty: data['difficulty'],
+      );
+
+      controller = GameController.fromSavedData(data);
+
+      elapsedSeconds = data['elapsedSeconds'] ?? 0;
+      mistakes = data['mistakes'] ?? 0;
     } else {
-      final puzzle = SudokuGenerator().generate(widget.difficulty);
-      controller = GameController(puzzle);
+      originalPuzzle = SudokuGenerator().generate(widget.difficulty);
+      controller = GameController(originalPuzzle);
     }
 
     gameTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -58,17 +96,33 @@ class _GameScreenState extends State<GameScreen> {
         setState(() {
           elapsedSeconds++;
         });
+
+        if (elapsedSeconds % 5 == 0) {
+          _saveCurrentGame();
+        }
       }
     });
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     gameTimer?.cancel();
     super.dispose();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      _saveCurrentGame();
+    }
+  }
+
   Future<void> _saveCurrentGame() async {
+    if (isGameFinished) return;
+
     await StorageService.saveGame(
       controller: controller,
       elapsedSeconds: elapsedSeconds,
@@ -94,17 +148,22 @@ class _GameScreenState extends State<GameScreen> {
       setState(() {
         controller.enterNumber(number);
       });
+
       return;
     }
 
     // Check whether the number is correct
     if (!controller.isValidMove(row, col, number)) {
+      AudioService.playIncorrect();
+
       setState(() {
         mistakes++;
       });
 
-      if (mistakes >= maxMistakes) {
+      if (showMistakes && mistakes >= maxMistakes) {
         gameTimer?.cancel();
+        isGameFinished = true;
+        StorageService.deleteSavedGame();
 
         showDialog(
           context: context,
@@ -116,7 +175,7 @@ class _GameScreenState extends State<GameScreen> {
             ),
             elevation: 0,
             child: Container(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(AppDimensions.spacing(context, 16)),
               decoration: BoxDecoration(
                 color: AppColors.white,
                 border: Border.all(color: AppColors.black, width: 3),
@@ -127,16 +186,18 @@ class _GameScreenState extends State<GameScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.close_rounded,
-                    size: 55,
+                    size: MediaQuery.sizeOf(context).width < 300 ? 35 : 55,
                     color: AppColors.black,
                   ),
                   const SizedBox(height: 15),
-                  const Text(
+                  Text(
                     'GAME OVER!',
                     style: TextStyle(
-                      fontSize: 28,
+                      fontSize: MediaQuery.sizeOf(context).width < 300
+                          ? 20
+                          : 24,
                       fontWeight: FontWeight.w900,
                       color: AppColors.black,
                     ),
@@ -154,9 +215,130 @@ class _GameScreenState extends State<GameScreen> {
                     child: ElevatedButton(
                       onPressed: () {
                         Navigator.pop(dialogContext);
-                        _restartGame();
+
+                        if (confirmRestart) {
+                          showDialog(
+                            context: context,
+
+                            builder: (confirmContext) => Dialog(
+                              insetPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 24,
+                              ),
+                              backgroundColor: AppColors.white,
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.zero,
+                              ),
+                              elevation: 0,
+                              child: Container(
+                                padding: const EdgeInsets.all(24),
+                                decoration: BoxDecoration(
+                                  color: AppColors.white,
+                                  border: Border.all(
+                                    color: AppColors.black,
+                                    width: 3,
+                                  ),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: AppColors.black,
+                                      offset: Offset(7, 7),
+                                    ),
+                                  ],
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Text(
+                                      'RESTART GAME?',
+                                      style: TextStyle(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.w900,
+                                        color: AppColors.black,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 15),
+                                    const Text(
+                                      'Are you sure you want to restart this puzzle?',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: AppColors.black,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 25),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: OutlinedButton(
+                                            onPressed: () =>
+                                                Navigator.pop(confirmContext),
+                                            style: OutlinedButton.styleFrom(
+                                              foregroundColor: AppColors.black,
+                                              side: const BorderSide(
+                                                color: AppColors.black,
+                                                width: 2,
+                                              ),
+                                              shape:
+                                                  const RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.zero,
+                                                  ),
+                                            ),
+                                            child: const Text(
+                                              'CANCEL',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: ElevatedButton(
+                                            onPressed: () {
+                                              Navigator.pop(confirmContext);
+                                              _restartGame();
+                                            },
+                                            style: ElevatedButton.styleFrom(
+                                              minimumSize: const Size(0, 48),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 4,
+                                                  ),
+                                              backgroundColor: AppColors.black,
+                                              foregroundColor: AppColors.white,
+                                              shape:
+                                                  const RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.zero,
+                                                  ),
+                                            ),
+                                            child: const FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Text(
+                                                'RESTART',
+                                                maxLines: 1,
+                                                style: TextStyle(
+                                                  fontWeight: FontWeight.w900,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        } else {
+                          _restartGame();
+                        }
                       },
                       style: ElevatedButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
                         backgroundColor: AppColors.black,
                         foregroundColor: AppColors.white,
                         shape: const RoundedRectangleBorder(
@@ -222,7 +404,13 @@ class _GameScreenState extends State<GameScreen> {
       controller.enterNumber(number);
     });
 
+    AudioService.playCorrect();
+
     if (controller.isCompleted()) {
+      gameTimer?.cancel();
+      isGameFinished = true;
+      StorageService.deleteSavedGame();
+
       showDialog(
         context: context,
         builder: (_) => AlertDialog(
@@ -252,16 +440,127 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
+  void _requestRestart() {
+    if (!confirmRestart) {
+      _restartGame();
+      return;
+    }
+
+    showDialog(
+      context: context,
+      builder: (confirmContext) => Dialog(
+        backgroundColor: AppColors.white,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        elevation: 0,
+        child: Container(
+          padding: EdgeInsets.all(AppDimensions.spacing(context, 16)),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            border: Border.all(color: AppColors.black, width: 3),
+            boxShadow: const [
+              BoxShadow(color: AppColors.black, offset: Offset(7, 7)),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'RESTART GAME?',
+                style: TextStyle(
+                  fontSize: MediaQuery.sizeOf(context).width < 300 ? 18 : 24,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.black,
+                ),
+              ),
+              const SizedBox(height: 15),
+              const Text(
+                'Are you sure you want to restart this puzzle?',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, color: AppColors.black),
+              ),
+              const SizedBox(height: 25),
+              Row(
+                children: [
+                  Expanded(
+                    flex: 1,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(confirmContext),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.black,
+                          side: const BorderSide(
+                            color: AppColors.black,
+                            width: 2,
+                          ),
+                          minimumSize: const Size(0, 48),
+                          padding: EdgeInsets.zero,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.zero,
+                          ),
+                        ),
+                        child: const Text(
+                          'CANCEL',
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.visible,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(width: 4),
+                  Expanded(
+                    flex: 1,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pop(confirmContext);
+                        _restartGame();
+                      },
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                        padding: EdgeInsets.zero,
+                        backgroundColor: AppColors.black,
+                        foregroundColor: AppColors.white,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.zero,
+                        ),
+                      ),
+                      child: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          'RESTART',
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(fontWeight: FontWeight.w900),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void _restartGame() {
     gameTimer?.cancel();
+    StorageService.deleteSavedGame();
 
     setState(() {
-      final puzzle = SudokuGenerator().generate(widget.difficulty);
-      controller = GameController(puzzle);
+      controller = GameController(originalPuzzle);
 
       elapsedSeconds = 0;
       mistakes = 0;
       isPaused = false;
+      isGameFinished = false;
     });
 
     gameTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -269,13 +568,21 @@ class _GameScreenState extends State<GameScreen> {
         setState(() {
           elapsedSeconds++;
         });
+
+        if (elapsedSeconds % 5 == 0) {
+          _saveCurrentGame();
+        }
       }
     });
   }
 
   Widget _infoBox(String label, String value) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        horizontal: AppDimensions.spacing(context, 2),
+        vertical: AppDimensions.spacing(context, 12),
+      ),
       decoration: BoxDecoration(
         color: AppColors.white,
         border: Border.all(color: AppColors.black, width: 2),
@@ -283,24 +590,29 @@ class _GameScreenState extends State<GameScreen> {
           BoxShadow(color: AppColors.black, offset: Offset(3, 3)),
         ],
       ),
-      child: Row(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 11,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: AppDimensions.fontSize(context, 9),
               fontWeight: FontWeight.w900,
               color: AppColors.black,
             ),
           ),
-          const SizedBox(width: 5),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w900,
-              color: AppColors.black,
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: AppDimensions.fontSize(context, 11),
+                fontWeight: FontWeight.w900,
+                color: AppColors.black,
+              ),
             ),
           ),
         ],
@@ -317,28 +629,76 @@ class _GameScreenState extends State<GameScreen> {
         foregroundColor: AppColors.black,
         elevation: 0,
         centerTitle: false,
-        title: const Text(
+        toolbarHeight: AppDimensions.elementSize(context, 56),
+        title: Text(
           'SUDOKU.',
-          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 21),
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {
-              setState(() {
-                isPaused = !isPaused;
-              });
-            },
-            icon: Icon(isPaused ? Icons.play_arrow : Icons.pause, size: 28),
+          style: TextStyle(
+            fontWeight: FontWeight.w900,
+            fontSize: AppDimensions.fontSize(context, 18),
           ),
-          IconButton(
-            onPressed: () async {
-              await _saveCurrentGame();
+        ),
+        titleSpacing: AppDimensions.spacing(context, 8),
+        actions: [
+          Padding(
+            padding: EdgeInsets.zero,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  onPressed: () {
+                    AudioService.playClick();
 
-              if (!mounted) return;
+                    setState(() {
+                      isPaused = !isPaused;
+                    });
+                  },
+                  constraints: const BoxConstraints(
+                    minWidth: 30,
+                    minHeight: 36,
+                  ),
+                  padding: EdgeInsets.zero,
+                  icon: Icon(
+                    isPaused ? Icons.play_arrow : Icons.pause,
+                    size: AppDimensions.elementSize(context, 24),
+                  ),
+                ),
 
-              Navigator.popUntil(context, (route) => route.isFirst);
-            },
-            icon: const Icon(Icons.home_outlined, size: 28),
+                IconButton(
+                  onPressed: () {
+                    AudioService.playClick();
+                    _requestRestart();
+                  },
+                  constraints: const BoxConstraints(
+                    minWidth: 30,
+                    minHeight: 36,
+                  ),
+                  padding: EdgeInsets.zero,
+                  icon: const Icon(Icons.refresh, size: 24),
+                  tooltip: 'Restart',
+                ),
+
+                IconButton(
+                  onPressed: () async {
+                    AudioService.playClick();
+
+                    await _saveCurrentGame();
+
+                    if (!mounted) return;
+
+                    Navigator.popUntil(context, (route) => route.isFirst);
+                  },
+                  constraints: const BoxConstraints(
+                    minWidth: 30,
+                    minHeight: 36,
+                  ),
+                  padding: EdgeInsets.zero,
+                  icon: Icon(
+                    Icons.home_outlined,
+                    size: AppDimensions.elementSize(context, 24),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -347,20 +707,25 @@ class _GameScreenState extends State<GameScreen> {
           SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
+                constraints: const BoxConstraints(
+                  maxWidth: AppDimensions.maxContentWidth,
+                ),
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
+                  padding: EdgeInsets.all(AppDimensions.pagePadding(context)),
                   child: Column(
                     children: [
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          _infoBox('LEVEL', widget.difficulty),
-                          _infoBox('TIME', formattedTime),
-                          _infoBox('ERRORS', '$mistakes'),
-                          _infoBox(
-                            'NOTES',
-                            controller.notesMode ? 'ON' : 'OFF',
+                          Expanded(child: _infoBox('LEVEL', widget.difficulty)),
+                          if (showTimer)
+                            Expanded(child: _infoBox('TIME', formattedTime)),
+                          if (showMistakes)
+                            Expanded(child: _infoBox('ERRORS', '$mistakes')),
+                          Expanded(
+                            child: _infoBox(
+                              'NOTES',
+                              controller.notesMode ? 'ON' : 'OFF',
+                            ),
                           ),
                         ],
                       ),
@@ -409,6 +774,10 @@ class _GameScreenState extends State<GameScreen> {
                           });
 
                           if (controller.isCompleted()) {
+                            gameTimer?.cancel();
+                            isGameFinished = true;
+                            StorageService.deleteSavedGame();
+
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text('Puzzle completed!'),
@@ -438,9 +807,9 @@ class _GameScreenState extends State<GameScreen> {
                     color: AppColors.white.withOpacity(0.55),
                     child: Center(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 40,
-                          vertical: 30,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppDimensions.elementSize(context, 40),
+                          vertical: AppDimensions.elementSize(context, 30),
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.white.withOpacity(0.9),
@@ -455,16 +824,18 @@ class _GameScreenState extends State<GameScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text(
+                            Text(
                               'PAUSED',
                               style: TextStyle(
-                                fontSize: 28,
+                                fontSize: AppDimensions.fontSize(context, 28),
                                 fontWeight: FontWeight.w900,
                                 color: AppColors.black,
                               ),
                             ),
 
-                            const SizedBox(height: 20),
+                            SizedBox(
+                              height: AppDimensions.spacing(context, 20),
+                            ),
 
                             ElevatedButton(
                               onPressed: () {
@@ -472,7 +843,25 @@ class _GameScreenState extends State<GameScreen> {
                                   isPaused = false;
                                 });
                               },
-                              child: const Text('RESUME'),
+                              style: ElevatedButton.styleFrom(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: AppDimensions.elementSize(
+                                    context,
+                                    24,
+                                  ),
+                                  vertical: AppDimensions.elementSize(
+                                    context,
+                                    14,
+                                  ),
+                                ),
+                              ),
+                              child: Text(
+                                'RESUME',
+                                style: TextStyle(
+                                  fontSize: AppDimensions.fontSize(context, 14),
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
                             ),
                           ],
                         ),

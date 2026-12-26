@@ -6,6 +6,7 @@ import '../logic/game_controller.dart';
 
 class StorageService {
   static const String _gameKey = 'saved_sudoku_game';
+  static const String _settingsKey = 'sudoku_settings';
 
   static Future<void> saveGame({
     required GameController controller,
@@ -50,5 +51,35 @@ class StorageService {
     final prefs = await SharedPreferences.getInstance();
 
     await prefs.remove(_gameKey);
+  }
+
+  static Future<void> saveSettings({
+    required bool soundEffects,
+    required bool showTimer,
+    required bool showMistakes,
+    required bool confirmRestart,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final settings = {
+      'soundEffects': soundEffects,
+      'showTimer': showTimer,
+      'showMistakes': showMistakes,
+      'confirmRestart': confirmRestart,
+    };
+
+    await prefs.setString(_settingsKey, jsonEncode(settings));
+  }
+
+  static Future<Map<String, dynamic>> loadSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final savedSettings = prefs.getString(_settingsKey);
+
+    if (savedSettings == null) {
+      return {'soundEffects': true, 'showTimer': true, 'showMistakes': true, 'confirmRestart': true};
+    }
+
+    return jsonDecode(savedSettings) as Map<String, dynamic>;
   }
 }

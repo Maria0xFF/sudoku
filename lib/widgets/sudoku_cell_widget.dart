@@ -2,21 +2,22 @@ import 'package:flutter/material.dart';
 
 import '../models/sudoku_cell.dart';
 import '../core/constants/app_colors.dart';
+import '../core/constants/app_dimensions.dart';
 
 class SudokuCellWidget extends StatelessWidget {
   final SudokuCell cell;
   final bool isSelected;
-  final bool isHighlighted;
   final VoidCallback onTap;
   final bool isSameNumber;
+  final bool isHighlighted;
 
   const SudokuCellWidget({
     super.key,
     required this.cell,
     required this.isSelected,
-    required this.isHighlighted,
     required this.onTap,
     required this.isSameNumber,
+    required this.isHighlighted,
   });
 
   @override
@@ -40,7 +41,7 @@ class SudokuCellWidget extends StatelessWidget {
               : Text(
                   '${cell.value}',
                   style: TextStyle(
-                    fontSize: 22,
+                    fontSize: AppDimensions.fontSize(context, 22),
                     fontWeight: FontWeight.w900,
                     color: isSelected
                         ? AppColors.white
@@ -68,7 +69,7 @@ class SudokuCellWidget extends StatelessWidget {
             child: Text(
               cell.notes.contains(number) ? '$number' : '',
               style: TextStyle(
-                fontSize: 11,
+                fontSize: AppDimensions.fontSize(context, 11),
                 fontWeight: FontWeight.bold,
                 color: isSelected ? AppColors.white : AppColors.black,
               ),

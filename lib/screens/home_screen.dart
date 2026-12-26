@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+
 import '../core/constants/app_colors.dart';
 import '../services/storage_service.dart';
 import 'difficulty_screen.dart';
 import 'game_screen.dart';
+import 'settings_screen.dart';
+import '../core/constants/app_dimensions.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -35,9 +38,11 @@ class HomeScreen extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
+            constraints: const BoxConstraints(
+              maxWidth: AppDimensions.maxContentWidth,
+            ),
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(AppDimensions.pagePadding(context)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -45,10 +50,10 @@ class HomeScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'SUDOKU.',
+                      Text(
+                        'SUDOKU',
                         style: TextStyle(
-                          fontSize: 30,
+                          fontSize: AppDimensions.fontSize(context, 30),
                           fontWeight: FontWeight.w900,
                           letterSpacing: -1.5,
                         ),
@@ -66,41 +71,81 @@ class HomeScreen extends StatelessWidget {
                           color: AppColors.white,
                         ),
                         child: IconButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const SettingsScreen(),
+                              ),
+                            );
+                          },
                           icon: const Icon(Icons.settings_outlined),
                         ),
                       ),
                     ],
                   ),
 
-                  const SizedBox(height: 55),
-
-                  // Main title
-                  const Center(
-                    child: Text(
-                      'THINK.\nFOCUS.\nSOLVE.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 48,
-                        height: 1.05,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -2,
-                        color: AppColors.black,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  const Center(
-                    child: Text(
-                      'A little logic goes a long way.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 16, color: AppColors.black),
-                    ),
-                  ),
-
+                  // EDITORIAL TITLE
                   const SizedBox(height: 35),
+
+                  Text(
+                    'THE ART',
+                    style: TextStyle(
+                      fontSize: AppDimensions.fontSize(context, 38),
+                      height: 0.9,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -4,
+                      color: AppColors.black,
+                    ),
+                  ),
+
+                  Text(
+                    'OF LOGIC',
+                    style: TextStyle(
+                      fontSize: AppDimensions.fontSize(context, 38),
+                      height: 0.95,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -4,
+                      color: AppColors.black,
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  Container(
+                    width: double.infinity,
+                    height: 2,
+                    color: AppColors.black,
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 5,
+                    alignment: WrapAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'NUMBER PUZZLE',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.5,
+                          color: AppColors.black,
+                        ),
+                      ),
+                      Text(
+                        '01 — LOGIC / REASONING / PRECISION',
+                        style: TextStyle(
+                          fontSize: AppDimensions.fontSize(context, 9),
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.black,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 20),
 
                   // Sudoku decoration
                   Expanded(child: Center(child: _SudokuDecoration())),
@@ -133,16 +178,40 @@ class HomeScreen extends StatelessWidget {
                   const SizedBox(height: 25),
 
                   // Footer
-                  const Center(
-                    child: Text(
-                      'MADE FOR YOUR MIND.',
-                      style: TextStyle(
-                        fontSize: 11,
-                        letterSpacing: 2,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                  // EDITORIAL FOOTER
+                  Container(
+                    width: double.infinity,
+                    height: 1.5,
+                    color: AppColors.black,
                   ),
+
+                  const SizedBox(height: 12),
+
+                  const Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'SUDOKU / 001',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.5,
+                          color: AppColors.black,
+                        ),
+                      ),
+                      Text(
+                        'LOGIC PUZZLE',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.5,
+                          color: AppColors.black,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 10),
 
                   const SizedBox(height: 10),
                 ],
@@ -166,8 +235,14 @@ class _SudokuDecoration extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 290),
         decoration: BoxDecoration(
           border: Border.all(color: AppColors.black, width: 3),
-          boxShadow: const [
-            BoxShadow(color: AppColors.black, offset: Offset(8, 8)),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.black,
+              offset: Offset(
+                AppDimensions.elementSize(context, 8),
+                AppDimensions.elementSize(context, 8),
+              ),
+            ),
           ],
         ),
         child: GridView.builder(
@@ -187,7 +262,7 @@ class _SudokuDecoration extends StatelessWidget {
                 child: Text(
                   ['1', '4', '7', '2', '5', '8', '3', '6', '9'][index],
                   style: TextStyle(
-                    fontSize: 35,
+                    fontSize: AppDimensions.fontSize(context, 35),
                     fontWeight: FontWeight.w900,
                     color: index == 4 ? AppColors.white : AppColors.black,
                   ),
@@ -220,21 +295,32 @@ class _BrutalButton extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 19),
+        padding: EdgeInsets.symmetric(
+          vertical: AppDimensions.spacing(context, 19),
+        ),
         decoration: BoxDecoration(
           color: filled ? Colors.black : const Color(0xFFFFFFFF),
-          border: Border.all(color: AppColors.black, width: 2.5),
-          boxShadow: const [
-            BoxShadow(color: AppColors.black, offset: Offset(5, 5)),
+          border: Border.all(
+            color: AppColors.black,
+            width: AppDimensions.elementSize(context, 2.5),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.black,
+              offset: Offset(
+                AppDimensions.elementSize(context, 5),
+                AppDimensions.elementSize(context, 5),
+              ),
+            ),
           ],
         ),
         child: Center(
           child: Text(
             title,
             style: TextStyle(
-              fontSize: 15,
+              fontSize: AppDimensions.fontSize(context, 15),
               fontWeight: FontWeight.w900,
-              letterSpacing: 1.5,
+              letterSpacing: AppDimensions.spacing(context, 1.5),
               color: filled ? AppColors.white : AppColors.black,
             ),
           ),

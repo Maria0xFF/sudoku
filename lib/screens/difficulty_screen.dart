@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../core/constants/app_colors.dart';
+import '../services/storage_service.dart';
 import 'game_screen.dart';
+import '../core/constants/app_dimensions.dart';
 
 class DifficultyScreen extends StatefulWidget {
   const DifficultyScreen({super.key});
@@ -43,9 +45,11 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
+            constraints: const BoxConstraints(
+              maxWidth: AppDimensions.maxContentWidth,
+            ),
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(AppDimensions.pagePadding(context)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -60,10 +64,10 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      const Text(
+                      Text(
                         'NEW GAME',
                         style: TextStyle(
-                          fontSize: 22,
+                          fontSize: AppDimensions.fontSize(context, 18),
                           fontWeight: FontWeight.w900,
                           letterSpacing: 1,
                         ),
@@ -73,10 +77,13 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
 
                   const SizedBox(height: 35),
 
-                  const Text(
+                  Text(
                     'CHOOSE YOUR\nDIFFICULTY.',
                     style: TextStyle(
-                      fontSize: 38,
+                      fontSize: AppDimensions.fontSize(
+                        context,
+                        MediaQuery.sizeOf(context).width < 300 ? 26 : 38,
+                      ),
                       height: 1.1,
                       fontWeight: FontWeight.w900,
                       letterSpacing: -1.5,
@@ -96,7 +103,8 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                   Expanded(
                     child: ListView.separated(
                       itemCount: levels.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 18),
+                      separatorBuilder: (_, __) =>
+                          SizedBox(height: AppDimensions.spacing(context, 18)),
                       itemBuilder: (context, index) {
                         final level = levels[index];
                         final isSelected = selectedLevel == level['name'];
@@ -109,7 +117,9 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                           },
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 150),
-                            padding: const EdgeInsets.all(18),
+                            padding: EdgeInsets.all(
+                              AppDimensions.spacing(context, 12),
+                            ),
                             decoration: BoxDecoration(
                               color: isSelected
                                   ? AppColors.black
@@ -130,8 +140,11 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                             child: Row(
                               children: [
                                 Container(
-                                  width: 38,
-                                  height: 38,
+                                  width: AppDimensions.elementSize(context, 32),
+                                  height: AppDimensions.elementSize(
+                                    context,
+                                    38,
+                                  ),
                                   decoration: BoxDecoration(
                                     border: Border.all(
                                       color: isSelected
@@ -150,7 +163,10 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                                     color: isSelected
                                         ? AppColors.black
                                         : AppColors.white,
-                                    size: 20,
+                                    size: AppDimensions.elementSize(
+                                      context,
+                                      20,
+                                    ),
                                   ),
                                 ),
 
@@ -164,7 +180,10 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                                       Text(
                                         level['name']!,
                                         style: TextStyle(
-                                          fontSize: 21,
+                                          fontSize: AppDimensions.fontSize(
+                                            context,
+                                            17,
+                                          ),
                                           fontWeight: FontWeight.w900,
                                           color: isSelected
                                               ? AppColors.white
@@ -175,7 +194,10 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                                       Text(
                                         level['description']!,
                                         style: TextStyle(
-                                          fontSize: 12,
+                                          fontSize: AppDimensions.fontSize(
+                                            context,
+                                            12,
+                                          ),
                                           color: isSelected
                                               ? AppColors.white
                                               : AppColors.black,
@@ -188,7 +210,10 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                                 Text(
                                   level['time']!,
                                   style: TextStyle(
-                                    fontSize: 10,
+                                    fontSize: AppDimensions.fontSize(
+                                      context,
+                                      10,
+                                    ),
                                     fontWeight: FontWeight.bold,
                                     color: isSelected
                                         ? AppColors.white
@@ -207,7 +232,11 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
 
                   // Start Button
                   GestureDetector(
-                    onTap: () {
+                    onTap: () async {
+                      await StorageService.deleteSavedGame();
+
+                      if (!context.mounted) return;
+
                       Navigator.push(
                         context,
                         MaterialPageRoute(

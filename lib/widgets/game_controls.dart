@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../core/constants/app_colors.dart';
+import '../services/audio_service.dart';
+import '../core/constants/app_dimensions.dart';
 
 class GameControls extends StatelessWidget {
   final VoidCallback onNotes;
@@ -22,57 +24,79 @@ class GameControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        _controlButton(
-          title: 'NOTES',
-          icon: Icons.edit_outlined,
-          onTap: onNotes,
-          active: notesEnabled,
+        Expanded(
+          child: _controlButton(
+            context: context,
+            title: 'NOTES',
+            icon: Icons.edit_outlined,
+            onTap: onNotes,
+            active: notesEnabled,
+          ),
         ),
-        _controlButton(
-          title: 'ERASE',
-          icon: Icons.backspace_outlined,
-          onTap: onErase,
+        Expanded(
+          child: _controlButton(
+            context: context,
+            title: 'ERASE',
+            icon: Icons.backspace_outlined,
+            onTap: onErase,
+          ),
         ),
-        _controlButton(title: 'UNDO', icon: Icons.undo, onTap: onUndo),
-        _controlButton(
-          title: 'HINT',
-          icon: Icons.lightbulb_outline,
-          onTap: onHint,
+        Expanded(
+          child: _controlButton(
+            context: context,
+            title: 'UNDO',
+            icon: Icons.undo,
+            onTap: onUndo,
+          ),
+        ),
+        Expanded(
+          child: _controlButton(
+            context: context,
+            title: 'HINT',
+            icon: Icons.lightbulb_outline,
+            onTap: onHint,
+          ),
         ),
       ],
     );
   }
 
   Widget _controlButton({
+    required BuildContext context,
     required String title,
     required IconData icon,
     required VoidCallback onTap,
     bool active = false,
   }) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        AudioService.playClick();
+        onTap();
+      },
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 88,
-            height: 52,
+            width: double.infinity,
+            height: AppDimensions.elementSize(context, 52),
             decoration: BoxDecoration(
               color: active ? AppColors.black : AppColors.white,
-              border: Border.all(color: AppColors.black, width: 2),
+              border: Border.all(
+                color: AppColors.black,
+                width: AppDimensions.elementSize(context, 2),
+              ),
               boxShadow: const [
                 BoxShadow(color: AppColors.black, offset: Offset(3, 3)),
               ],
             ),
             child: Icon(
               icon,
-              size: 26,
+              size: AppDimensions.elementSize(context, 26),
               color: active ? AppColors.white : AppColors.black,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: AppDimensions.spacing(context, 8)),
           Text(
             title,
             style: const TextStyle(
