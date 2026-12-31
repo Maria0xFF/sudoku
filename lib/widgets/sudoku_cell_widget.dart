@@ -42,7 +42,7 @@ class SudokuCellWidget extends StatelessWidget {
                   '${cell.value}',
                   style: TextStyle(
                     fontSize: AppDimensions.fontSize(context, 22),
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w400,
                     color: isSelected
                         ? AppColors.white
                         : cell.isFixed
@@ -70,7 +70,7 @@ class SudokuCellWidget extends StatelessWidget {
               cell.notes.contains(number) ? '$number' : '',
               style: TextStyle(
                 fontSize: AppDimensions.fontSize(context, 11),
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w800,
                 color: isSelected ? AppColors.white : AppColors.black,
               ),
             ),

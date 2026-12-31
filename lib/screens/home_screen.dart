@@ -54,7 +54,7 @@ class HomeScreen extends StatelessWidget {
                         'SUDOKU',
                         style: TextStyle(
                           fontSize: AppDimensions.fontSize(context, 30),
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w800,
                           letterSpacing: -1.5,
                         ),
                       ),
@@ -93,7 +93,7 @@ class HomeScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: AppDimensions.fontSize(context, 38),
                       height: 0.9,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w800,
                       letterSpacing: -4,
                       color: AppColors.black,
                     ),
@@ -104,7 +104,7 @@ class HomeScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: AppDimensions.fontSize(context, 38),
                       height: 0.95,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w800,
                       letterSpacing: -4,
                       color: AppColors.black,
                     ),
@@ -129,7 +129,7 @@ class HomeScreen extends StatelessWidget {
                         'NUMBER PUZZLE',
                         style: TextStyle(
                           fontSize: 10,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w800,
                           letterSpacing: 1.5,
                           color: AppColors.black,
                         ),
@@ -138,7 +138,7 @@ class HomeScreen extends StatelessWidget {
                         '01 — LOGIC / REASONING / PRECISION',
                         style: TextStyle(
                           fontSize: AppDimensions.fontSize(context, 9),
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w800,
                           color: AppColors.black,
                         ),
                       ),
@@ -194,7 +194,7 @@ class HomeScreen extends StatelessWidget {
                         'SUDOKU / 001',
                         style: TextStyle(
                           fontSize: 10,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w800,
                           letterSpacing: 1.5,
                           color: AppColors.black,
                         ),
@@ -203,7 +203,7 @@ class HomeScreen extends StatelessWidget {
                         'LOGIC PUZZLE',
                         style: TextStyle(
                           fontSize: 10,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w800,
                           letterSpacing: 1.5,
                           color: AppColors.black,
                         ),
@@ -263,7 +263,7 @@ class _SudokuDecoration extends StatelessWidget {
                   ['1', '4', '7', '2', '5', '8', '3', '6', '9'][index],
                   style: TextStyle(
                     fontSize: AppDimensions.fontSize(context, 35),
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                     color: index == 4 ? AppColors.white : AppColors.black,
                   ),
                 ),
@@ -319,7 +319,7 @@ class _BrutalButton extends StatelessWidget {
             title,
             style: TextStyle(
               fontSize: AppDimensions.fontSize(context, 15),
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w800,
               letterSpacing: AppDimensions.spacing(context, 1.5),
               color: filled ? AppColors.white : AppColors.black,
             ),

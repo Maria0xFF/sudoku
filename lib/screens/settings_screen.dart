@@ -81,7 +81,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           Switch(
             value: value,
-            activeColor: AppColors.white,
+            activeThumbColor: AppColors.white,
             activeTrackColor: AppColors.black,
             inactiveThumbColor: AppColors.black,
             inactiveTrackColor: AppColors.white,

@@ -1,4 +1,4 @@
-package com.example.sudoku_brutalist
+package com.maria0xff.sudoku
 
 import io.flutter.embedding.android.FlutterActivity
 

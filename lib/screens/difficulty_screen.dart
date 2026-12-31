@@ -103,7 +103,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                   Expanded(
                     child: ListView.separated(
                       itemCount: levels.length,
-                      separatorBuilder: (_, __) =>
+                      separatorBuilder: (_, _) =>
                           SizedBox(height: AppDimensions.spacing(context, 18)),
                       itemBuilder: (context, index) {
                         final level = levels[index];

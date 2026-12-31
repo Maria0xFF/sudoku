@@ -198,7 +198,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                       fontSize: MediaQuery.sizeOf(context).width < 300
                           ? 20
                           : 24,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w800,
                       color: AppColors.black,
                     ),
                   ),
@@ -252,7 +252,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                       'RESTART GAME?',
                                       style: TextStyle(
                                         fontSize: 24,
-                                        fontWeight: FontWeight.w900,
+                                        fontWeight: FontWeight.w800,
                                         color: AppColors.black,
                                       ),
                                     ),
@@ -287,7 +287,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                             child: const Text(
                                               'CANCEL',
                                               style: TextStyle(
-                                                fontWeight: FontWeight.w900,
+                                                fontWeight: FontWeight.w800,
                                               ),
                                             ),
                                           ),
@@ -319,7 +319,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                                 'RESTART',
                                                 maxLines: 1,
                                                 style: TextStyle(
-                                                  fontWeight: FontWeight.w900,
+                                                  fontWeight: FontWeight.w800,
                                                 ),
                                               ),
                                             ),
@@ -348,7 +348,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                       child: const Text(
                         'RETRY',
                         style: TextStyle(
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w800,
                           fontSize: 16,
                         ),
                       ),
@@ -376,7 +376,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                       child: const Text(
                         'HOME',
                         style: TextStyle(
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w800,
                           fontSize: 16,
                         ),
                       ),
@@ -413,28 +413,84 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
       showDialog(
         context: context,
-        builder: (_) => AlertDialog(
+        barrierDismissible: false,
+        builder: (dialogContext) => Dialog(
           backgroundColor: AppColors.white,
-          title: const Text(
-            'PUZZLE COMPLETED!',
-            style: TextStyle(
-              fontWeight: FontWeight.w900,
-              color: AppColors.black,
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              border: Border.all(color: AppColors.black, width: 3),
+              boxShadow: const [
+                BoxShadow(color: AppColors.black, offset: Offset(7, 7)),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'PUZZLE COMPLETED!',
+                  style: TextStyle(
+                    fontSize: 23,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.black,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                const Text(
+                  'Congratulations! You solved the puzzle.',
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: AppColors.black,
+                    height: 1.5,
+                  ),
+                ),
+
+                const SizedBox(height: 28),
+
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: SizedBox(
+                    height: 46,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.of(dialogContext).pop();
+                        Navigator.of(context).pop();
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.black,
+                        foregroundColor: AppColors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 28),
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.zero,
+                        ),
+                        side: const BorderSide(
+                          color: AppColors.black,
+                          width: 2,
+                        ),
+                      ),
+                      child: const Text(
+                        'HOME',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          content: const Text('Congratulations! You solved the puzzle.'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                Navigator.pop(context);
-              },
-              child: const Text(
-                'HOME',
-                style: TextStyle(color: AppColors.black),
-              ),
-            ),
-          ],
         ),
       );
     }
@@ -468,7 +524,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 'RESTART GAME?',
                 style: TextStyle(
                   fontSize: MediaQuery.sizeOf(context).width < 300 ? 18 : 24,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                   color: AppColors.black,
                 ),
               ),
@@ -505,7 +561,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                           softWrap: false,
                           overflow: TextOverflow.visible,
                           style: TextStyle(
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w800,
                             fontSize: 12,
                           ),
                         ),
@@ -536,7 +592,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                           'RESTART',
                           maxLines: 1,
                           softWrap: false,
-                          style: TextStyle(fontWeight: FontWeight.w900),
+                          style: TextStyle(fontWeight: FontWeight.w800),
                         ),
                       ),
                     ),
@@ -599,7 +655,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppDimensions.fontSize(context, 9),
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w800,
               color: AppColors.black,
             ),
           ),
@@ -610,7 +666,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               value,
               style: TextStyle(
                 fontSize: AppDimensions.fontSize(context, 11),
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w800,
                 color: AppColors.black,
               ),
             ),
@@ -631,9 +687,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         centerTitle: false,
         toolbarHeight: AppDimensions.elementSize(context, 56),
         title: Text(
-          'SUDOKU.',
+          'SUDOKU',
           style: TextStyle(
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w800,
             fontSize: AppDimensions.fontSize(context, 18),
           ),
         ),
@@ -683,7 +739,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
                     await _saveCurrentGame();
 
-                    if (!mounted) return;
+                    if (!context.mounted) return;
 
                     Navigator.popUntil(context, (route) => route.isFirst);
                   },
@@ -804,7 +860,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
                   child: Container(
-                    color: AppColors.white.withOpacity(0.55),
+                    color: AppColors.white.withValues(alpha: 0.55),
                     child: Center(
                       child: Container(
                         padding: EdgeInsets.symmetric(
@@ -812,7 +868,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                           vertical: AppDimensions.elementSize(context, 30),
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.white.withOpacity(0.9),
+                          color: AppColors.white.withValues(alpha: 0.9),
                           border: Border.all(color: AppColors.black, width: 3),
                           boxShadow: const [
                             BoxShadow(
@@ -828,7 +884,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                               'PAUSED',
                               style: TextStyle(
                                 fontSize: AppDimensions.fontSize(context, 28),
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w800,
                                 color: AppColors.black,
                               ),
                             ),

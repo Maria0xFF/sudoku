@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
-import 'screens/home_screen.dart';
+import 'screens/splash_screen.dart';
 
 void main() {
   runApp(const SudokuApp());
@@ -16,7 +16,7 @@ class SudokuApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Sudoku',
       theme: AppTheme.lightTheme,
-      home: const HomeScreen(),
+      home: const SplashScreen(),
     );
   }
 }

@@ -1,17 +1,60 @@
-# sudoku_brutalist
+# Sudoku
 
-A new Flutter project.
+A classic Sudoku puzzle game built with Flutter, featuring a clean Neo-Brutalist design with bold borders, sharp edges, and strong visual contrast.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- Multiple difficulty levels.
+- Interactive 9×9 Sudoku grid.
+- Notes mode for pencil marks.
+- Undo and erase functionality.
+- Hint system to help solve puzzles.
+- Mistake counter with a maximum mistake limit.
+- Game timer to track solving time.
+- Automatic puzzle completion detection.
+- Game over and completion dialogs.
+- Animated splash screen.
 
-A few resources to get you started if this is your first Flutter project:
+## Design
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+The application follows a Neo-Brutalist design approach, featuring:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Minimal black and white color palette.
+- Bold black borders.
+- Sharp geometric shapes.
+- Strong offset shadows.
+- Simple and clear interface.
+
+## Built With
+
+- [Flutter](https://flutter.dev/)
+- [Dart](https://dart.dev/)
+
+## How to Play
+
+Sudoku is available on Android and Web.
+
+- **Android:** Download the latest APK from the Releases section, install it on your device, and start playing.
+- **Web:** Open the game in your browser and start playing. No installation required.
+
+Choose your preferred platform and enjoy the game!
+
+## Project Structure
+
+```text
+lib/
+├── core/
+├── models/
+├── screens/
+├── services/
+├── widgets/
+└── main.dart
+
+assets/
+test/
+android/
+```
+
+## License
+
+No license has been specified yet.
